@@ -1,0 +1,112 @@
+
+<!DOCTYPE html>
+<html>
+<head>
+    <title>GreenLeaf - Sales & Billing</title>
+    <style>
+        body {
+            font-family: Arial, sans-serif;
+            background: #f1f8f2;
+            margin: 0;
+            padding: 25px;
+        }
+        .container {
+            max-width: 1000px;
+            margin: auto;
+        }
+        h1 { color: #176b38; }
+        .card {
+            background: white;
+            padding: 25px;
+            margin-top: 20px;
+            border-radius: 10px;
+            box-shadow: 0 2px 8px #ddd;
+        }
+        input, select {
+            width: 100%;
+            padding: 12px;
+            margin: 10px 0 18px;
+            border: 1px solid #ccc;
+            border-radius: 5px;
+            box-sizing: border-box;
+        }
+        button {
+            background: #198754;
+            color: white;
+            padding: 12px 25px;
+            border: none;
+            border-radius: 5px;
+            cursor: pointer;
+        }
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            margin-top: 15px;
+            background: white;
+        }
+        th, td {
+            padding: 12px;
+            border: 1px solid #ddd;
+            text-align: center;
+        }
+        th { background: #198754; color: white; }
+        a { color: #176b38; }
+    </style>
+</head>
+<body>
+<div class="container">
+    <h1>GreenLeaf Grocers - Sales & Billing</h1>
+    <a href="/">← Back to Dashboard</a>
+
+    {% with messages = get_flashed_messages() %}
+        {% for message in messages %}
+            <p style="color:green;">{{ message }}</p>
+        {% endfor %}
+    {% endwith %}
+
+    <div class="card">
+        <h2>Create New Sale</h2>
+        <form method="POST" action="/create_sale">
+            <label>Select Product</label>
+            <select name="product_id" required>
+                <option value="">Choose Product</option>
+                {% for product in products %}
+                    <option value="{{ product.product_id }}">
+                        {{ product.name }} - ₹{{ product.unit_price }} (Stock: {{ product.stock_qty }})
+                    </option>
+                {% endfor %}
+            </select>
+
+            <label>Quantity</label>
+            <input type="number" name="quantity" min="1" required>
+
+            <button type="submit">Complete Sale</button>
+        </form>
+    </div>
+
+    <div class="card">
+        <h2>Recent Sales</h2>
+        <table>
+            <tr>
+                <th>Sale ID</th>
+                <th>Date</th>
+                <th>Time</th>
+                <th>Cashier</th>
+                <th>Total Amount</th>
+            </tr>
+            {% for sale in sales %}
+            <tr>
+                <td>{{ sale.sale_id }}</td>
+                <td>{{ sale.sale_date }}</td>
+                <td>{{ sale.sale_time }}</td>
+                <td>{{ sale.username }}</td>
+                <td>₹{{ "%.2f"|format(sale.total_amount) }}</td>
+            </tr>
+            {% else %}
+            <tr><td colspan="5">No sales available yet.</td></tr>
+            {% endfor %}
+        </table>
+    </div>
+</div>
+</body>
+</html>
