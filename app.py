@@ -11,7 +11,7 @@ from werkzeug.security import check_password_hash
 from datetime import datetime, date
 from html import escape
 
-app = Flask(__name__, template_folder="template")
+app = Flask(__name__)
 app.secret_key = "greenleaf-development-key"
 
 init_db()
