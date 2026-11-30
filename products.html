@@ -1,0 +1,101 @@
+
+<!DOCTYPE html>
+<html>
+<head>
+    <title>GreenLeaf Products</title>
+    <style>
+        body { font-family: Arial; background: #eef6ee; margin: 0; }
+        header { background: #218838; color: white; text-align: center; padding: 20px; }
+        .container { max-width: 1100px; margin: 30px auto; padding: 20px; }
+        .box { background: white; padding: 25px; margin-bottom: 25px; border-radius: 12px; }
+        h2 { color: #218838; }
+        input { width: 95%; padding: 12px; margin: 8px 0 15px; border: 1px solid #ccc; border-radius: 6px; }
+        button, .edit { background: #218838; color: white; padding: 10px 15px; border: none; border-radius: 5px; text-decoration: none; cursor: pointer; }
+        .delete { background: #c62828; }
+        table { width: 100%; border-collapse: collapse; }
+        th, td { padding: 12px; border: 1px solid #ddd; text-align: center; }
+        th { background: #218838; color: white; }
+        .message { color: #218838; font-weight: bold; }
+    </style>
+</head>
+<body>
+
+<header>
+    <h1>🌱 GreenLeaf Grocers</h1>
+    <p>Product Management</p>
+</header>
+
+<div class="container">
+    <p><a href="/">← Back to Dashboard</a></p>
+
+    {% with messages = get_flashed_messages() %}
+        {% for message in messages %}
+            <p class="message">{{ message }}</p>
+        {% endfor %}
+    {% endwith %}
+
+    {% if session.role == 'admin' %}
+    <div class="box">
+        <h2>Add New Product</h2>
+        <form action="/add_product" method="POST">
+            <label>Product Name</label>
+            <input name="name" required>
+
+            <label>Category</label>
+            <input name="category" required>
+
+            <label>Unit Price</label>
+            <input type="number" name="unit_price" min="0" step="0.01" required>
+
+            <label>Stock Quantity</label>
+            <input type="number" name="stock_qty" min="0" required>
+
+            <label>Reorder Level</label>
+            <input type="number" name="reorder_level" min="0" value="5" required>
+
+            <label>Expiry Date</label>
+            <input type="date" name="expiry_date">
+
+            <button type="submit">Add Product</button>
+        </form>
+    </div>
+    {% endif %}
+
+    <div class="box">
+        <h2>Available Products</h2>
+        <table>
+            <tr>
+                <th>ID</th><th>Name</th><th>Category</th>
+                <th>Price</th><th>Stock</th><th>Reorder</th>
+                <th>Expiry</th><th>Action</th>
+            </tr>
+
+            {% for product in products %}
+            <tr>
+                <td>{{ product.product_id }}</td>
+                <td>{{ product.name }}</td>
+                <td>{{ product.category }}</td>
+                <td>₹{{ "%.2f"|format(product.unit_price) }}</td>
+                <td>{{ product.stock_qty }}</td>
+                <td>{{ product.reorder_level }}</td>
+                <td>{{ product.expiry_date or "-" }}</td>
+                <td>
+                    {% if session.role == 'admin' %}
+                    <a class="edit" href="/edit_product/{{ product.product_id }}">Edit</a>
+                    <form action="/delete_product/{{ product.product_id }}" method="POST" style="display:inline"
+                          onsubmit="return confirm('Delete this product?')">
+                        <button class="delete" type="submit">Delete</button>
+                    </form>
+                    {% else %}
+                    View only
+                    {% endif %}
+                </td>
+            </tr>
+            {% else %}
+            <tr><td colspan="8">No products available.</td></tr>
+            {% endfor %}
+        </table>
+    </div>
+</div>
+</body>
+</html>
